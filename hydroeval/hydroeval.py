@@ -206,13 +206,13 @@ def evaluator(obj_fn, simulations, evaluation, axis=0,
 
     # transform the flow series if required
     if transform == 'log':  # log transformation
-        if not epsilon:
+        if epsilon is None:
             # determine an epsilon value to avoid log of zero
             # (following recommendation in Pushpalatha et al. (2012))
             epsilon = 0.01 * np.mean(my_eval)
         my_eval, my_simu = np.log(my_eval + epsilon), np.log(my_simu + epsilon)
     elif transform == 'inv':  # inverse transformation
-        if not epsilon:
+        if epsilon is None:
             # determine an epsilon value to avoid zero divide
             # (following recommendation in Pushpalatha et al. (2012))
             epsilon = 0.01 * np.mean(my_eval)
