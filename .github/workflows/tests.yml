@@ -26,15 +26,17 @@ jobs:
       - name: check out repository
         uses: actions/checkout@v6
           
-      - name: set up conda environment
-        uses: conda-incubator/setup-miniconda@v3
+      - name: set up micromamba environment
+        uses: mamba-org/setup-micromamba@v3
         with:
-          activate-environment: testing-env
-          python-version: ${{ matrix.python-version }}
-          auto-update-conda: true
-          mamba-version: "*"
-          channels: conda-forge
-          channel-priority: true
+          environment-name: testing-env
+          create-args: >-
+            python=${{ matrix.python-version }}
+          condarc: |
+            channels:
+              - conda-forge
+            channel_priority: strict
+          cache-environment: true
           
       - name: install package dependencies
         run: |
