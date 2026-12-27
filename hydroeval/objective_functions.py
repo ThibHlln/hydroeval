@@ -16,6 +16,8 @@
 
 import numpy as np
 
+from ._utils import rankdata
+
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # OBJECTIVE FUNCTIONS
@@ -174,8 +176,8 @@ def kgenp(simulations, evaluation):
     """
     # calculate error in timing and dynamics r
     # (Spearman's correlation coefficient)
-    sim_rank = np.argsort(np.argsort(simulations, axis=0), axis=0)
-    obs_rank = np.argsort(np.argsort(evaluation, axis=0), axis=0)
+    sim_rank = rankdata(simulations, method='average')
+    obs_rank = rankdata(evaluation, method='average')
 
     r_num = np.sum((obs_rank - np.mean(obs_rank, axis=0, dtype=np.float64))
                    * (sim_rank - np.mean(sim_rank, axis=0, dtype=np.float64)),
