@@ -19,7 +19,8 @@ import numbers
 
 
 def evaluator(
-        obj_fn, simulations, evaluation, axis=0, transform=None, epsilon=None
+        obj_fn, simulations, evaluation, axis=0,
+        transform=None, epsilon=None, ties_rank_method='ordinal'
 ):
     """Evaluate the goodness of fit between one time series of simulated
     streamflow stored in a 1D array (or several time series of equal
@@ -92,6 +93,30 @@ def evaluator(
             the mean of the *evaluation* streamflow series, as
             recommended by `Pushpalatha et al. (2012)
             <https://doi.org/10.1016/j.jhydrol.2011.11.055>`_.
+
+        ties_rank_method: `str`, optional
+            The method to use to assign the ranks to tied values. Only
+            relevant for objective functions that require ranking, e.g.
+            the non-parametric version of the KGE. If not provided, the
+            default method is ``'ordinal'``. The methods supported are
+            listed in the table below.
+
+            =========================  =================================
+            ranking methods            details
+            =========================  =================================
+            ``'average'``              For all given tied values, the
+                                       average of their ranks once
+                                       sorted is applied to all ties.
+            ``'min'``                  For all given tied values, the
+                                       minimum of their ranks once
+                                       sorted is applied to all ties.
+            ``'max'``                  For all given tied values, the
+                                       maximum of their ranks once
+                                       sorted is applied to all ties.
+            ``'ordinal'``              For all given tied values, their
+                                       ranks once sorted remain
+                                       unchanged.
+            =========================  =================================
 
     **Examples**
 
@@ -280,6 +305,6 @@ def evaluator(
 
     # calculate the requested function and return in the same array orientation
     if axis == 0:
-        return obj_fn(my_simu, my_eval)
+        return obj_fn(my_simu, my_eval, ties_rank_method=ties_rank_method)
     else:
-        return obj_fn(my_simu, my_eval).T
+        return obj_fn(my_simu, my_eval, ties_rank_method=ties_rank_method).T

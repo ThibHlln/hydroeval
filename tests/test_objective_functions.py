@@ -85,7 +85,7 @@ class TestKGENP(unittest.TestCase):
 
     def test_ties(self):
         numpy.testing.assert_almost_equal(
-            hydroeval.kgenp(self.sim, self.obs),
+            hydroeval.kgenp(self.sim, self.obs, ties_rank_method='average'),
             self.expected
         )
 

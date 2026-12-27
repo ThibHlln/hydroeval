@@ -23,7 +23,7 @@ from ._utils import rankdata
 # OBJECTIVE FUNCTIONS
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-def nse(simulations, evaluation):
+def nse(simulations, evaluation, **kwargs):
     """Nash-Sutcliffe Efficiency (NSE) as per `Nash and Sutcliffe, 1970
     <https://doi.org/10.1016/0022-1694(70)90255-6>`_.
 
@@ -45,7 +45,7 @@ def nse(simulations, evaluation):
     return nse_
 
 
-def kge(simulations, evaluation):
+def kge(simulations, evaluation, **kwargs):
     """Original Kling-Gupta Efficiency (KGE) and its three components
     (r, α, β) as per `Gupta et al., 2009
     <https://doi.org/10.1016/j.jhydrol.2009.08.003>`_.
@@ -98,7 +98,7 @@ def kge(simulations, evaluation):
     return np.vstack((kge_, r, alpha, beta))
 
 
-def kgeprime(simulations, evaluation):
+def kgeprime(simulations, evaluation, **kwargs):
     """Modified Kling-Gupta Efficiency (KGE') and its three components
     (r, γ, β) as per `Kling et al., 2012
     <https://doi.org/10.1016/j.jhydrol.2012.01.011>`_.
@@ -155,7 +155,7 @@ def kgeprime(simulations, evaluation):
     return np.vstack((kgeprime_, r, gamma, beta))
 
 
-def kgenp(simulations, evaluation):
+def kgenp(simulations, evaluation, ties_rank_method='ordinal', **kwargs):
     """Non-Parametric Kling-Gupta Efficiency (KGE\\ :sub:`NP`\\) and its
     three components (r\\ :sub:`S`\\ , α\\ :sub:`NP`\\, β) as per
     `Pool et al., 2018 <https://doi.org/10.1080/02626667.2018.1552002>`_.
@@ -189,8 +189,8 @@ def kgenp(simulations, evaluation):
     """
     # calculate error in timing and dynamics r
     # (Spearman's correlation coefficient)
-    sim_rank = rankdata(simulations, method='average')
-    obs_rank = rankdata(evaluation, method='average')
+    sim_rank = rankdata(simulations, method=ties_rank_method)
+    obs_rank = rankdata(evaluation, method=ties_rank_method)
 
     r_num = np.sum(
         (obs_rank - np.mean(obs_rank, axis=0, dtype=np.float64))
@@ -238,7 +238,7 @@ def kgenp(simulations, evaluation):
     return np.vstack((kgenp_, r, alpha, beta))
 
 
-def rmse(simulations, evaluation):
+def rmse(simulations, evaluation, **kwargs):
     """Root Mean Square Error (RMSE).
 
     :Calculation Details:
@@ -259,7 +259,7 @@ def rmse(simulations, evaluation):
     return rmse_
 
 
-def mare(simulations, evaluation):
+def mare(simulations, evaluation, **kwargs):
     """Mean Absolute Relative Error (MARE).
 
     :Calculation Details:
@@ -280,7 +280,7 @@ def mare(simulations, evaluation):
     return mare_
 
 
-def pbias(simulations, evaluation):
+def pbias(simulations, evaluation, **kwargs):
     """Percent Bias (PBias).
 
     :Calculation Details:
@@ -304,7 +304,7 @@ def pbias(simulations, evaluation):
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
-def nse_c2m(simulations, evaluation):
+def nse_c2m(simulations, evaluation, **kwargs):
     """Nash-Sutcliffe Efficiency (NSE) in a bounded version as per
     `Mathevet et al., 2006
     <https://iahs.info/uploads/dms/13614.21--211-219-41-MATHEVET.pdf>`_.
@@ -317,13 +317,13 @@ def nse_c2m(simulations, evaluation):
            {2 - E_{\\text{NSE}}}
 
     """
-    nse_ = nse(simulations, evaluation)
+    nse_ = nse(simulations, evaluation, **kwargs)
     nse_c2m_ = nse_ / (2 - nse_)
 
     return nse_c2m_
 
 
-def kge_c2m(simulations, evaluation):
+def kge_c2m(simulations, evaluation, **kwargs):
     """Original Kling-Gupta Efficiency (KGE) in a bounded version as per
     `Mathevet et al., 2006
     <https://iahs.info/uploads/dms/13614.21--211-219-41-MATHEVET.pdf>`_.
@@ -345,7 +345,7 @@ def kge_c2m(simulations, evaluation):
     return kge_c2m_
 
 
-def kgeprime_c2m(simulations, evaluation):
+def kgeprime_c2m(simulations, evaluation, **kwargs):
     """Modified Kling-Gupta Efficiency (KGE') in a bounded version as
     per `Mathevet et al., 2006
     <https://iahs.info/uploads/dms/13614.21--211-219-41-MATHEVET.pdf>`_.
@@ -367,7 +367,7 @@ def kgeprime_c2m(simulations, evaluation):
     return kgeprime_c2m_
 
 
-def kgenp_c2m(simulations, evaluation):
+def kgenp_c2m(simulations, evaluation, ties_rank_method='ordinal', **kwargs):
     """Non-Parametric Kling-Gupta Efficiency (KGE\\ :sub:`NP`\\) in a bounded
     version as per `Mathevet et al., 2006
     <https://iahs.info/uploads/dms/13614.21--211-219-41-MATHEVET.pdf>`_.
@@ -383,7 +383,7 @@ def kgenp_c2m(simulations, evaluation):
            {2 - E_{\\text{KGE}_\\text{NP}}}
 
     """
-    kgenp_ = kgenp(simulations, evaluation)[0, :]
+    kgenp_ = kgenp(simulations, evaluation, ties_rank_method)[0, :]
     kgenp_c2m_ = kgenp_ / (2 - kgenp_)
 
     return kgenp_c2m_
