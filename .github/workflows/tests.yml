@@ -39,6 +39,10 @@ jobs:
       - name: install package dependencies
         run: |
           mamba install numpy
+
+      - name: install tests dependencies
+        run: |
+          mamba install netcdf4
           
       - name: install package
         run: |
