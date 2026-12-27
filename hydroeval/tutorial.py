@@ -59,7 +59,9 @@ units are equal.
    True
    >>> sim_time_calendar == obs_time_calendar
    True
-
+   >>> import numpy
+   >>> numpy.array_equal(sim_time, obs_time)
+   True
 
 Calculate any available objective function
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
