@@ -95,7 +95,11 @@ if __name__ == '__main__':
     test_suite = unittest.TestSuite()
 
     test_suite.addTests(
-        test_loader.loadTestsFromTestCase(TestObjectiveFunctions))
+        test_loader.loadTestsFromTestCase(TestObjectiveFunctions)
+    )
+    test_suite.addTests(
+        test_loader.loadTestsFromTestCase(TestKGENP)
+    )
 
     runner = unittest.TextTestRunner(verbosity=2)
     runner.run(test_suite)
