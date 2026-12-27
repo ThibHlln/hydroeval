@@ -41,11 +41,11 @@ jobs:
           
       - name: install package dependencies
         run: |
-          mamba install numpy
+          micromamba install -y  numpy
 
       - name: install tests dependencies
         run: |
-          mamba install netcdf4
+          micromamba install -y netcdf4
           
       - name: install package
         run: |
