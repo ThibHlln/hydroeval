@@ -81,7 +81,7 @@ def kge(simulations, evaluation):
                              dtype=np.float64))
     r = r_num / r_den
     # calculate error in spread of flow alpha
-    alpha = np.std(simulations, axis=0) / np.std(evaluation, dtype=np.float64)
+    alpha = np.std(simulations, axis=0, dtype=np.float64) / np.std(evaluation, dtype=np.float64)
     # calculate error in volume beta (bias of mean discharge)
     beta = (np.sum(simulations, axis=0, dtype=np.float64)
             / np.sum(evaluation, dtype=np.float64))
