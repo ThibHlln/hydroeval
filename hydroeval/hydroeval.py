@@ -18,8 +18,9 @@ import numpy as np
 import numbers
 
 
-def evaluator(obj_fn, simulations, evaluation, axis=0,
-              transform=None, epsilon=None):
+def evaluator(
+        obj_fn, simulations, evaluation, axis=0, transform=None, epsilon=None
+):
     """Evaluate the goodness of fit between one time series of simulated
     streamflow stored in a 1D array (or several time series of equal
     length stored in a 2D array) and one time series of the corresponding
