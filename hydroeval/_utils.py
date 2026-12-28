@@ -2,27 +2,45 @@ import numpy as np
 
 
 def rankdata(arr, method):
-    """Examples:
+    """Rank input array values according to the given sorting method.
+
+    :Parameters:
+
+       arr: `np.ndarray`
+          1D or 2D input array to be ranked along its first axis only.
+
+       method: `str`
+          Method to deal with ties. Valid options are: average, min,
+          max, ordinal.
+
+    :Returns:
+
+       `np.ndarray`
+          The 1D (or 2D) array of ranks of the 1D (or 2D) input array.
+
+    **Examples**
 
     >>> import numpy as np
     >>> array = np.array(
     ...    [[0.1, 1.1, 2.1, 3.1, 4.1, 1.1, 6.1, 7.1, 7.1, 1.1],
     ...     [0.1, 1.2, 2.1, 3.1, 4.1, 1.7, 6.1, 7.3, 7.1, 1.1],
     ...     [0.1, 1.1, 2.1, 3.1, 4.1, 1.1, 6.1, 7.7, 7.1, 1.1]]
-    ... ).T
-    >>> print(rankdata(array, method='average').T)
+    ... )
+    >>> print(rankdata(array.T, method='average').T)
     [[ 1.   3.   5.   6.   7.   3.   8.   9.5  9.5  3. ]
      [ 1.   3.   5.   6.   7.   4.   8.  10.   9.   2. ]
      [ 1.   3.   5.   6.   7.   3.   8.  10.   9.   3. ]]
-    >>> print(rankdata(array, method='min').T)
+    >>> print(rankdata(array[0], method='average'))
+    [1.  3.  5.  6.  7.  3.  8.  9.5 9.5 3. ]
+    >>> print(rankdata(array.T, method='min').T)
     [[ 1.  2.  5.  6.  7.  2.  8.  9.  9.  2.]
      [ 1.  3.  5.  6.  7.  4.  8. 10.  9.  2.]
      [ 1.  2.  5.  6.  7.  2.  8. 10.  9.  2.]]
-    >>> print(rankdata(array, method='max').T)
+    >>> print(rankdata(array.T, method='max').T)
     [[ 1.  4.  5.  6.  7.  4.  8. 10. 10.  4.]
      [ 1.  3.  5.  6.  7.  4.  8. 10.  9.  2.]
      [ 1.  4.  5.  6.  7.  4.  8. 10.  9.  4.]]
-    >>> print(rankdata(array, method='ordinal').T)
+    >>> print(rankdata(array.T, method='ordinal').T)
     [[ 1  2  5  6  7  3  8  9 10  4]
      [ 1  3  5  6  7  4  8 10  9  2]
      [ 1  2  5  6  7  3  8 10  9  4]]
@@ -32,18 +50,21 @@ def rankdata(arr, method):
 
     n = arr.shape[0]
 
+    # support 1D arrays
+    arr_ = arr[:, np.newaxis] if arr.ndim == 1 else arr
+
     # keep original indices to reorder later
-    order = np.argsort(arr, axis=0)
+    order = np.argsort(arr_, axis=0)
 
     # sort each row
-    a = np.take_along_axis(arr, order, axis=0)
+    a = np.take_along_axis(arr_, order, axis=0)
 
     # identify start/end of each group of tied values
     start = np.vstack(
-        [np.ones((1, arr.shape[1]), bool), a[1:] != a[:-1]]
+        [np.ones((1, arr_.shape[1]), bool), a[1:] != a[:-1]]
     )
     end = np.vstack(
-        [a[1:] != a[:-1], np.ones((1, arr.shape[1]), bool)]
+        [a[1:] != a[:-1], np.ones((1, arr_.shape[1]), bool)]
     )
 
     # propagate first rank of each tie group (minimum rank)
@@ -72,4 +93,4 @@ def rankdata(arr, method):
     np.put_along_axis(res, order, ranks, axis=0)
 
     # return result in the input original ndim
-    return res
+    return res[:, 0] if arr.ndim == 1 else res
