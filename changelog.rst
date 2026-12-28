@@ -5,6 +5,19 @@ latest
 
 Yet to be versioned and released. Only available from *dev* branch until then.
 
+.. rubric:: General
+
+* drop support for Python versions earlier than 3.11 (this does not mean
+  the package will not work for earlier versions, but the package is not
+  tested against versions earlier than 3.11)
+
+.. rubric:: API changes
+
+* add optional parameter *ties_rank_method* to `evaluator` in order to
+  choose which ranking method to use for ties, only relevant for `kgenp`
+  so far **[maintain backwards compatibility]**
+  (`#8 <https://github.com/ThibHlln/hydroeval/pull/8>`_)
+
 .. rubric:: Tests
 
 * add explicit failing exit code to test suite to let GitHub Actions workflow
