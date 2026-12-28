@@ -1,1 +1,294 @@
-/* This file intentionally left blank. */
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;1,400;1,600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap");
+
+/* blue:  #00b0f0 (0, 176, 240)  */
+/* green: #92d050 (146, 208, 80) */
+/* brown: #ab7942 (171, 121, 66) */
+:root {
+    --pst-font-size-h1: 30px;
+    --pst-font-size-h2: 26px;
+    --pst-font-size-h3: 22px;
+    --pst-font-size-h4: 20px;
+    --pst-font-size-h5: 18px;
+    --pst-font-size-h6: 16px;
+
+    --pst-color-headerlink: var(--pst-color-link);
+    --pst-color-headerlink-hover: var(--pst-color-link-hover);
+
+    --pst-font-family-base-system: 'Open Sans', sans-serif;
+    --pst-font-family-monospace-system: 'JetBrains Mono', monospace;
+    --pst-font-family-monospace: var(--pst-font-family-monospace-system);
+}
+
+
+html[data-theme="light"] {
+    --pst-color-primary: rgb(0, 176, 240);
+    --pst-color-success: rgb(146, 208, 80);
+    --pst-color-info: rgb(0, 176, 240);
+    --pst-color-warning: rgb(171, 121, 66);
+    --pst-color-danger: rgb(220, 53, 69);
+
+    --pst-color-text-base: rgb(77, 77, 77);
+    --pst-color-border: rgb(201, 201, 201);
+
+    --pst-color-active-navigation: rgb(0, 176, 240);
+
+    --pst-color-link: rgb(0, 176, 240);
+    --pst-color-link-hover: rgb(0, 176, 240);
+    --pst-color-link-active: rgb(146, 208, 80);
+
+    --pst-color-preformatted-background: rgb(250, 250, 250);
+    --pst-color-surface: var(--pst-color-preformatted-background);
+    --pst-color-on-background: rgb(255, 255, 255);
+    --pst-color-panel-background: rgb(252, 252, 252);
+    --pst-color-block-code: rgb(51, 51, 51);
+    --pst-color-inline-code: rgb(0, 0, 0);
+
+    --pst-color-shadow: rgba(0, 0, 0, .05);
+
+    --pst-color-headerlink: var(--pst-color-link);
+    --pst-color-headerlink-hover: var(--pst-color-link-hover);
+
+    /* override style for tabbed sphinx panels */
+    --tabs-color-label-active: rgb(0, 176, 240);
+    --tabs-color-label-inactive: rgba(0, 0, 0, .1);
+    --pst-color-deactive-navigation: var(--tabs-color-label-inactive);
+    --tabs-color-overline: rgba(0, 0, 0, .1);
+    --tabs-color-underline: var(--tabs-color-overline);
+    --my-shadow: var(--pst-color-shadow);
+}
+
+html[data-theme="dark"] {
+    --pst-color-primary: rgb(0, 176, 240);
+    --pst-color-success: rgb(146, 208, 80);
+    --pst-color-info: rgb(0, 176, 240);
+    --pst-color-warning: rgb(171, 121, 66);
+    --pst-color-danger: rgb(220, 53, 69);
+
+    --pst-color-text-base: rgb(209, 209, 209);
+    --pst-color-border: rgb(72, 72, 72);
+
+    --pst-color-active-navigation: rgb(0, 176, 240);
+
+    --pst-color-link: rgb(0, 176, 240);
+    --pst-color-link-hover: rgb(0, 176, 240);
+    --pst-color-link-active: rgb(146, 208, 80);
+
+    --pst-color-preformatted-background: rgb(40, 40, 40);
+    --pst-color-surface: var(--pst-color-preformatted-background);
+    --pst-color-on-background: rgb(18, 18, 18);
+    --pst-color-panel-background: rgb(25, 25, 25);
+    --pst-color-block-code: rgb(231, 231, 231);
+    --pst-color-inline-code: rgb(255, 255, 255);
+
+    --pst-color-shadow: rgba(255, 255, 255, .05);
+
+    --pst-color-headerlink: var(--pst-color-link);
+    --pst-color-headerlink-hover: var(--pst-color-link-hover);
+
+    /* override style for tabbed sphinx panels */
+    --tabs-color-label-active: rgb(0, 176, 240);
+    --tabs-color-label-inactive: rgba(255, 255, 255, .2);
+    --pst-color-deactive-navigation: var(--tabs-color-label-inactive);
+    --tabs-color-overline: rgba(255, 255, 255, .2);
+    --tabs-color-underline: var(--tabs-color-overline);
+    --my-shadow: var(--pst-color-shadow);
+}
+
+h1, h2 {
+  color: var(--pst-color-text-base);
+}
+
+/* turn off filter on image for dark mode */
+html[data-theme="dark"] img {
+    filter: none;
+}
+
+.navbar-brand img {
+    margin-bottom: 0;
+    height: 47px;
+}
+
+/* override style for nav-links */
+#navbar-icon-links i.fab::before {
+    color: rgba(var(--pst-color-text-base),1);
+}
+
+#navbar-icon-links i:hover.fab::before {
+    color: rgba(var(--pst-color-headerlink-hover),1);
+}
+
+/* override style for code blocks */
+pre {
+    border: 1px solid var(--pst-color-preformatted-background);
+    font-family: var(--pst-font-family-monospace-system);
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+/* override style for class and attributes */
+.sig {
+    font-family: var(--pst-font-family-monospace-system);
+    font-weight: 300;
+}
+
+.sig-paren {
+    font-family: var(--pst-font-family-monospace-system);
+    font-size: 100%;
+}
+
+.sig-param {
+    font-family: var(--pst-font-family-monospace-system);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 100%;
+}
+
+em.property{
+    font-family: var(--pst-font-family-monospace-system);
+    font-size: 100%;
+    padding-right: 6px;
+}
+
+code {
+    font-family: var(--pst-font-family-monospace-system);
+}
+
+code.descclassname {
+    font-weight: 300;
+    font-size: 100%;
+}
+
+code.descname {
+    font-weight: 600;
+    font-size: 100%;
+}
+
+.text-monospace {
+    font-family: var(--pst-font-family-monospace-system);
+}
+
+/* override style for images */
+img {
+    margin-bottom: 10px;
+}
+
+/* override style for RST directive "contents" */
+div.topic {
+    background-color: transparent;
+    border: hidden;
+}
+
+/* override style for permalink */
+a.headerlink{
+    color: var(--pst-color-text-base);
+    text-align: center;
+    padding-left: 10px;
+    font-size: 14px;
+    border-bottom: hidden;
+}
+a.headerlink:hover{
+    background-color: transparent;
+    color: var(--pst-color-headerlink-hover);
+    border-bottom: hidden;
+}
+
+/* override style for hyperlinks in paragraphs */
+a {
+    color: var(--pst-color-text-base);
+    border-bottom: 1px dotted;
+}
+
+a:hover {
+    text-decoration: none;  /* to remove text-decoration: underline */
+    border-bottom: 1px solid;
+}
+
+nav a, nav a:hover,
+.figure a, .figure a:hover,
+a.image-reference, a.image-reference:hover {
+    border-bottom: hidden;
+}
+
+nav a.list-group-item , nav a.list-group-item:hover {
+    border-bottom: inherit;
+}
+
+p a, .code-block-caption a code.literal {
+    color: var(--pst-color-text-base);
+    border-bottom: 1px dotted;
+}
+
+p a:hover, .code-block-caption a:hover code.literal {
+    text-decoration: none;
+    color: var(--pst-color-link-hover);
+    border-bottom: 1px solid;
+}
+
+/* override style for inline code */
+code.literal{
+    font-size: 95%;
+    font-weight: normal;
+    color: var(--pst-color-inline-code);
+}
+a code.literal{
+    font-size: 95%;
+    font-weight: normal;
+    color: var(--pst-color-inline-code);
+}
+a:hover code.literal{
+    font-size: 95%;
+    font-weight: normal;
+    color: var(--pst-color-link-hover);
+}
+
+/* override style for tables */
+.table {
+    margin-top: 10px;
+    color: var(--pst-color-text-base);
+}
+
+/* */
+dt:target, span.highlighted {
+    background-color: rgba(var(--pst-color-link-hover), 0.3);
+}
+
+rect.highlighted {
+    fill: rgba(var(--pst-color-link-hover), 0.3);
+}
+
+/* override style for sphinx-panels */
+.shadow {
+    box-shadow: 0 .2rem .5rem var(--my-shadow),0 0 .0625rem var(--my-shadow) !important;
+}
+
+.bg-white {
+    background-color: var(--pst-color-background) !important;
+}
+
+/* override style for sphinx-panels */
+.btn-outline-primary {
+    color: var(--pst-color-link);
+    border-color: var(--pst-color-link);
+}
+
+.btn-outline-primary:hover {
+    color: white;
+    border-color: var(--pst-color-link-hover);
+    background-color: var(--pst-color-link-hover);
+}
+
+.btn-outline-primary:not(.disabled):not(.disabled):active {
+    color: white;
+    border-color: var(--pst-color-link-active);
+    background-color: var(--pst-color-link-active);
+}
+
+/* override style for tabbed sphinx panels */
+.tabbed-label {
+    margin-bottom: 0;
+}
+
+.tabbed-content {
+    background-color: var(--pst-color-preformatted-background);
+}

@@ -10,7 +10,7 @@
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
-import sphinx_rtd_theme
+import pydata_sphinx_theme
 from datetime import datetime
 import os
 import sys
@@ -23,14 +23,18 @@ with open('../../hydroeval/version.py') as fv:
 
 # -- Project information -----------------------------------------------------
 project = 'hydroeval'
-copyright = '{}, Thibault Hallouin.'.format(
+copyright = '2018-{}, Thibault Hallouin'.format(
     datetime.now().year
 )
 author = 'Thibault Hallouin'
 
 # The full version, including alpha/beta/rc tags
-release = __version__
-version = __version__
+if os.getenv('VERSION_RELEASE'):
+    release = 'v{}'.format(__version__)
+    version = 'v{}'.format(__version__)
+else:
+    release = 'latest'
+    version = 'latest'
 
 # -- General configuration ---------------------------------------------------
 
@@ -42,14 +46,12 @@ version = __version__
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    'sphinx_rtd_theme',
     'sphinx.ext.autodoc',
     'sphinx.ext.autosummary',
     'sphinx.ext.intersphinx',
     'sphinx.ext.doctest',
     'sphinx.ext.autosectionlabel',
     'sphinx.ext.githubpages',
-    'nbsphinx',
     'sphinx.ext.mathjax'
 ]
 
@@ -117,36 +119,56 @@ todo_include_todos = False
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = 'sphinx_rtd_theme'
+html_theme = 'pydata_sphinx_theme'
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['../_doc_static']
+html_static_path = ['../_doc_static', '../_doc_img']
 
 # Output file base name for HTML help builder.
 htmlhelp_basename = 'hydroevaldoc'
 
 # Paths (filenames) here must be relative to (under) html_static_path as above:
 html_css_files = [
-    'theme_overrides.css'
+    'custom.css', 'my_pygments_light.css', 'my_pygments_dark.css'
 ]
 
 # Custom sidebar templates, maps document names to template names.
-html_sidebars = {
-    '**': ['about.html',
-           'navigation.html',
-           'searchbox.html',
-           'versions.html']
-}
+html_sidebars = {}
 
 # https://alabaster.readthedocs.io/en/latest/customization.html
 # https://github.com/bitprophet/alabaster/blob/master/alabaster/theme.conf
 
+html_baseurl = 'https://thibhlln.github.io/hydroeval'
+
+html_favicon = '../_doc_img/hydroeval-favicon.ico'
+
+html_permalinks_icon = '<span class="fa fa-link">'
+
 html_theme_options = {
-    'canonical_url': 'https://thibhlln.github.io/hydroeval',
-    'prev_next_buttons_location': None,
-    'navigation_depth': 3
+    "logo": {
+        "image_light": "hydroeval-logo-light.svg",
+        "image_dark": "hydroeval-logo-dark.svg",
+    },
+    "icon_links": [
+        {
+            "name": "GitHub",
+            "url": "https://github.com/ThibHlln/hydroeval",
+            "icon": "fab fa-github",
+        }
+    ],
+    "show_prev_next": False,
+    "navbar_align": "content",
+    "navbar_start": ["navbar-logo", "version-switcher"],
+    # "navbar_center": ["navbar-nav", "navbar-version"],  # Just for testing
+    "navbar_end": ["theme-switcher", "navbar-icon-links"],
+    # "left_sidebar_end": ["custom-template.html", "sidebar-ethical-ads.html"],
+    # "footer_items": ["copyright", "sphinx-version", ""]
+    "switcher": {
+        "json_url": f"{html_baseurl}/_static/switcher.json",
+        "version_match": version,
+    }
 }
 
 # If not '', a 'Last updated on:' timestamp is inserted at every page
@@ -172,29 +194,6 @@ html_split_index = False
 
 html_show_sourcelink = False
 
-# info for versioning at bottom of sidebar
-repo = Repo(search_parent_directories=True)
-remote_url = repo.remotes.origin.url
-
-versions = [
-    (tag.name,
-     os.sep.join([html_theme_options['canonical_url'],
-                  tag.name if tag.name != 'v{}'.format(version) else '']))
-    for tag in repo.tags if tag.name >= 'v0.1.0'
-]
-html_context = {
-    'current_version': version,
-    'versions': versions,
-    'show_versions': True if versions else False,
-    'links': [
-        ('<span class="fa fa-code"> Source Code', remote_url),
-        ('<span class="fa fa-bug"> Issue Tracker',
-         os.sep.join([remote_url.replace('.git', ''), 'issues'])),
-        ('<span class="fa fa-users"> User Support',
-         os.sep.join([remote_url.replace('.git', ''), 'discussions']))
-    ]
-}
-
 # -- Extension configuration -------------------------------------------------
 
 # -- Options for intersphinx extension ---------------------------------------
@@ -209,10 +208,15 @@ intersphinx_mapping = {
 
 intersphinx_cache_limit = 5
 
-# -- Options for intersphinx extension ---------------------------------------
+# -- Options for mathjax extension ---------------------------------------
 
 # to get left alignment of equations
-mathjax_config = {
-    "jax": ["input/TeX", "output/HTML-CSS"],
-    "displayAlign": "left"
+mathjax3_config = {
+    "chtml": {
+        "displayAlign": "left"
+    },
+    "options": {
+        "ignoreHtmlClass": "tex2jax_ignore",
+        "processHtmlClass": "tex2jax_process"
+    }
 }
