@@ -12,8 +12,9 @@ class TestEvaluator(unittest.TestCase):
         obs = sim + 1
         for name, func in [('log', np.log), ('inv', np.reciprocal)]:
             with self.subTest(transform=name):
-                result = hydroeval.evaluator(hydroeval.rmse, sim, obs,
-                                             transform=name, epsilon=0.)
+                result = hydroeval.evaluator(
+                    hydroeval.rmse, sim, obs, transform=name, epsilon=0.
+                )
                 expected = np.sqrt(np.mean((func(sim) - func(obs)) ** 2))
                 np.testing.assert_allclose(result, [expected])
 
