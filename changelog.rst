@@ -19,6 +19,15 @@ Released on 2021-04-22.
 
 * drop support for Python 2.7.x
 
+.. rubric:: Bug fixes
+
+* honour epsilon value of 0 for logarithm and reciprocal transform
+  functions, which was not the case before since 0 was behaving the same
+  way as not setting an epsilon value (or setting it to `None`), i.e.
+  the default value of 1% of the evaluation series mean was applied
+  **[break backwards compatibility]**
+  (`#7 <https://github.com/ThibHlln/hydroeval/pull/7>`_)
+
 .. rubric:: API changes
 
 * `evaluator` now supports any array-like object, e.g. `numpy.array`, `list`

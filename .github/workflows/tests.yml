@@ -4,46 +4,56 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
 
   run-tests:
-  
+
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: [3.7, 3.8, 3.9]
-        
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
+        python-version: [3.11, 3.12, 3.13, 3.14, 3.15]
+        include:
+          - os: macos-latest
+            python-version: "3.15"
+
     runs-on: ${{ matrix.os }}
-    
+
     defaults:
       run:
         shell: bash -l {0}
-    
+
     steps:
-    
+
       - name: check out repository
-        uses: actions/checkout@v2
-          
-      - name: set up conda environment
-        uses: conda-incubator/setup-miniconda@v2
+        uses: actions/checkout@v6
+
+      - name: set up micromamba environment
+        uses: mamba-org/setup-micromamba@v3
         with:
-          activate-environment: testing-env
-          python-version: ${{ matrix.python-version }}
-          auto-update-conda: true
-          mamba-version: "*"
-          channels: conda-forge
-          channel-priority: true
-          
+          environment-name: testing-env
+          create-args: >-
+            python=${{ matrix.python-version }}
+          condarc: |
+            channels:
+              - conda-forge
+            channel_priority: strict
+          cache-environment: true
+
       - name: install package dependencies
         run: |
-          mamba install numpy
-          
+          micromamba install -y  numpy
+
+      - name: install tests dependencies
+        run: |
+          micromamba install -y netcdf4
+
       - name: install package
         run: |
           pip install -e .
-          
+
       - name: run all tests
         run: |
           (cd ./tests && python run_all_tests.py)

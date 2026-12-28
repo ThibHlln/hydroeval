@@ -19,19 +19,20 @@ requires `numpy.ndarray` as inputs for streamflow time series.
    :caption: Reading in the streamflow dataset.
 
    >>> from netCDF4 import Dataset
-   >>> from cfunits import Units
    >>> with Dataset('../sample_data/catchment.sim.flow.nc', 'r', format='NETCDF4') as f:
    ...     sim_flow = f.variables['flow'][:]  # ensemble of simulated streamflow series
-   ...     sim_flow_units = Units(f.variables['flow'].units)
+   ...     sim_flow_units = f.variables['flow'].units
    ...     sim_time = f.variables['time'][:]  # timestamps for simulated period
-   ...     sim_time_units = Units(f.variables['time'].units, f.variables['time'].calendar)
+   ...     sim_time_units = f.variables['time'].units
+   ...     sim_time_calendar = f.variables['time'].calendar
    >>> print(sim_flow.shape, sim_time.shape)
    (20, 4383) (4383,)
    >>> with Dataset('../sample_data/catchment.obs.flow.nc', 'r', format='NETCDF4') as f:
    ...     obs_flow = f.variables['flow'][:]  # observed streamflow series
-   ...     obs_flow_units = Units(f.variables['flow'].units)
+   ...     obs_flow_units = f.variables['flow'].units
    ...     obs_time = f.variables['time'][:]  # timestamps for observed period
-   ...     obs_time_units = Units(f.variables['time'].units, f.variables['time'].calendar)
+   ...     obs_time_units = f.variables['time'].units
+   ...     obs_time_calendar = f.variables['time'].calendar
    >>> print(obs_flow.shape, obs_time.shape)
    (4383,) (4383,)
 
@@ -42,9 +43,9 @@ of `cfunits.Units` as done above to compare the units.
 .. code-block:: python
    :caption: Checking consistency in units.
 
-   >>> sim_flow_units.equals(obs_flow_units)
+   >>> sim_flow_units == obs_flow_units
    True
-   >>> sim_time_units.equals(obs_time_units)
+   >>> sim_time_units == obs_time_units
    True
 
 It is also useful to check that the datasets are actually covering the same
@@ -54,10 +55,13 @@ units are equal.
 .. code-block:: python
    :caption: Checking consistency in periods covered.
 
+   >>> sim_time_units == obs_time_units
+   True
+   >>> sim_time_calendar == obs_time_calendar
+   True
    >>> import numpy
    >>> numpy.array_equal(sim_time, obs_time)
    True
-
 
 Calculate any available objective function
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -107,6 +111,6 @@ in the objective function).
    >>> print(my_kge.shape)
    (20, 4)
    >>> print(my_kge[0, :])
-   [0.72655085 0.84278148 0.95663828 1.21949153]
+   [0.72655083 0.84278148 0.95663806 1.21949153]
 
 """
