@@ -18,7 +18,7 @@ jobs:
         include:
           - os: macos-latest
             python-version: "3.15"
-
+        
     runs-on: ${{ matrix.os }}
 
     defaults:
@@ -41,7 +41,7 @@ jobs:
               - conda-forge
             channel_priority: strict
           cache-environment: true
-
+          
       - name: install package dependencies
         run: |
           micromamba install -y  numpy
@@ -49,7 +49,7 @@ jobs:
       - name: install tests dependencies
         run: |
           micromamba install -y netcdf4
-
+          
       - name: install package
         run: |
           pip install -e .

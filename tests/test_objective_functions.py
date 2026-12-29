@@ -39,12 +39,18 @@ class TestObjectiveFunctions(unittest.TestCase):
 
     expected = {
         'nse': [-0.4147181744134911, 1.],
-        'kge': [[0.15369876412650862, 1.], [0.16987016624040058, 1.],
-                [0.8356487288365464, 1.], [1.009944878592298, 1.]],
-        'kgeprime': [[0.15206235432502702, 1.], [0.16987016624040058, 1.],
-                     [0.8274201360388176, 1.], [1.009944878592298, 1.]],
-        'kgenp': [[0.14584322654661874, 1.], [0.14756302521008402, 1.],
-                  [0.9467449811089002, 1.], [1.009944878592298, 1.]],
+        'kge': [[0.15369876412650862, 1.],
+                [0.16987016624040058, 1.],
+                [0.8356487288365464, 1.],
+                [1.009944878592298, 1.]],
+        'kgeprime': [[0.15206235432502702, 1.],
+                     [0.16987016624040058, 1.],
+                     [0.8274201360388176, 1.],
+                     [1.009944878592298, 1.]],
+        'kgenp': [[0.14584322654661874, 1.],
+                  [0.14756302521008402, 1.],
+                  [0.9467449811089002, 1.],
+                  [1.009944878592298, 1.]],
         'rmse': [6.86371794420358, 0.],
         'mare': [0.5368739065131718, 0.],
         'pbias': [-0.9944878592297871, 0.],
@@ -63,12 +69,43 @@ class TestObjectiveFunctions(unittest.TestCase):
                 )
 
 
+class TestKGENP(unittest.TestCase):
+
+    sim = numpy.array([_sim, _obs]).T
+    sim[sim < 5] = 0.
+    obs = numpy.array([_obs]).T
+    obs[obs < 4] = 0.
+
+    expected = [
+        [0.16970912, 0.96188144],
+        [0.17140104, 0.99517228],
+        [0.94737673, 0.97326316],
+        [1.00612436, 0.97326316]
+    ]
+
+    def test_ties_2d(self):
+        numpy.testing.assert_almost_equal(
+            hydroeval.kgenp(self.sim, self.obs, ties_rank_method='average'),
+            self.expected
+        )
+
+    def test_ties_1d(self):
+        numpy.testing.assert_almost_equal(
+            hydroeval.kgenp(self.sim[:, 0], self.obs[:, 0], ties_rank_method='average'),
+            numpy.asarray(self.expected)[:, [0]]
+        )
+
+
 if __name__ == '__main__':
     test_loader = unittest.TestLoader()
     test_suite = unittest.TestSuite()
 
     test_suite.addTests(
-        test_loader.loadTestsFromTestCase(TestObjectiveFunctions))
+        test_loader.loadTestsFromTestCase(TestObjectiveFunctions)
+    )
+    test_suite.addTests(
+        test_loader.loadTestsFromTestCase(TestKGENP)
+    )
 
     runner = unittest.TextTestRunner(verbosity=2)
     runner.run(test_suite)

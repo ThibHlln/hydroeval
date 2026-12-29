@@ -16,12 +16,14 @@
 
 import numpy as np
 
+from ._utils import rankdata
+
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # OBJECTIVE FUNCTIONS
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-def nse(simulations, evaluation):
+def nse(simulations, evaluation, **kwargs):
     """Nash-Sutcliffe Efficiency (NSE) as per `Nash and Sutcliffe, 1970
     <https://doi.org/10.1016/0022-1694(70)90255-6>`_.
 
@@ -36,14 +38,14 @@ def nse(simulations, evaluation):
 
     """
     nse_ = 1 - (
-            np.sum((evaluation - simulations) ** 2, axis=0, dtype=np.float64)
-            / np.sum((evaluation - np.mean(evaluation)) ** 2, dtype=np.float64)
+        np.sum((evaluation - simulations) ** 2, axis=0, dtype=np.float64)
+        / np.sum((evaluation - np.mean(evaluation)) ** 2, dtype=np.float64)
     )
 
     return nse_
 
 
-def kge(simulations, evaluation):
+def kge(simulations, evaluation, **kwargs):
     """Original Kling-Gupta Efficiency (KGE) and its three components
     (r, α, β) as per `Gupta et al., 2009
     <https://doi.org/10.1016/j.jhydrol.2009.08.003>`_.
@@ -71,25 +73,32 @@ def kge(simulations, evaluation):
     sim_mean = np.mean(simulations, axis=0, dtype=np.float64)
     obs_mean = np.mean(evaluation, dtype=np.float64)
 
-    r_num = np.sum((simulations - sim_mean) * (evaluation - obs_mean),
-                   axis=0, dtype=np.float64)
-    r_den = np.sqrt(np.sum((simulations - sim_mean) ** 2,
-                           axis=0, dtype=np.float64)
-                    * np.sum((evaluation - obs_mean) ** 2,
-                             dtype=np.float64))
+    r_num = np.sum(
+        (simulations - sim_mean) * (evaluation - obs_mean),
+        axis=0, dtype=np.float64
+    )
+    r_den = np.sqrt(
+        np.sum((simulations - sim_mean) ** 2, axis=0, dtype=np.float64)
+        * np.sum((evaluation - obs_mean) ** 2, dtype=np.float64)
+    )
     r = r_num / r_den
     # calculate error in spread of flow alpha
-    alpha = np.std(simulations, axis=0) / np.std(evaluation, dtype=np.float64)
+    alpha = (
+        np.std(simulations, axis=0, dtype=np.float64)
+        / np.std(evaluation, dtype=np.float64)
+    )
     # calculate error in volume beta (bias of mean discharge)
-    beta = (np.sum(simulations, axis=0, dtype=np.float64)
-            / np.sum(evaluation, dtype=np.float64))
+    beta = (
+        np.sum(simulations, axis=0, dtype=np.float64)
+        / np.sum(evaluation, dtype=np.float64)
+    )
     # calculate the Kling-Gupta Efficiency KGE
     kge_ = 1 - np.sqrt((r - 1) ** 2 + (alpha - 1) ** 2 + (beta - 1) ** 2)
 
     return np.vstack((kge_, r, alpha, beta))
 
 
-def kgeprime(simulations, evaluation):
+def kgeprime(simulations, evaluation, **kwargs):
     """Modified Kling-Gupta Efficiency (KGE') and its three components
     (r, γ, β) as per `Kling et al., 2012
     <https://doi.org/10.1016/j.jhydrol.2012.01.011>`_.
@@ -117,22 +126,28 @@ def kgeprime(simulations, evaluation):
     sim_mean = np.mean(simulations, axis=0, dtype=np.float64)
     obs_mean = np.mean(evaluation, dtype=np.float64)
 
-    r_num = np.sum((simulations - sim_mean) * (evaluation - obs_mean),
-                   axis=0, dtype=np.float64)
-    r_den = np.sqrt(np.sum((simulations - sim_mean) ** 2,
-                           axis=0, dtype=np.float64)
-                    * np.sum((evaluation - obs_mean) ** 2,
-                             dtype=np.float64))
+    r_num = np.sum(
+        (simulations - sim_mean) * (evaluation - obs_mean),
+        axis=0, dtype=np.float64
+    )
+    r_den = np.sqrt(
+        np.sum((simulations - sim_mean) ** 2, axis=0, dtype=np.float64)
+        * np.sum((evaluation - obs_mean) ** 2, dtype=np.float64)
+    )
     r = r_num / r_den
 
     # calculate error in spread of flow gamma
     # (avoiding cross correlation with bias by dividing by the mean)
-    gamma = ((np.std(simulations, axis=0, dtype=np.float64) / sim_mean)
-             / (np.std(evaluation, dtype=np.float64) / obs_mean))
+    gamma = (
+        (np.std(simulations, axis=0, dtype=np.float64) / sim_mean)
+        / (np.std(evaluation, dtype=np.float64) / obs_mean)
+    )
 
     # calculate error in volume beta (bias of mean discharge)
-    beta = (np.mean(simulations, axis=0, dtype=np.float64)
-            / np.mean(evaluation, axis=0, dtype=np.float64))
+    beta = (
+        np.mean(simulations, axis=0, dtype=np.float64)
+        / np.mean(evaluation, axis=0, dtype=np.float64)
+    )
 
     # calculate the modified Kling-Gupta Efficiency KGE'
     kgeprime_ = 1 - np.sqrt((r - 1) ** 2 + (gamma - 1) ** 2 + (beta - 1) ** 2)
@@ -140,7 +155,7 @@ def kgeprime(simulations, evaluation):
     return np.vstack((kgeprime_, r, gamma, beta))
 
 
-def kgenp(simulations, evaluation):
+def kgenp(simulations, evaluation, ties_rank_method='ordinal', **kwargs):
     """Non-Parametric Kling-Gupta Efficiency (KGE\\ :sub:`NP`\\) and its
     three components (r\\ :sub:`S`\\ , α\\ :sub:`NP`\\, β) as per
     `Pool et al., 2018 <https://doi.org/10.1080/02626667.2018.1552002>`_.
@@ -174,36 +189,48 @@ def kgenp(simulations, evaluation):
     """
     # calculate error in timing and dynamics r
     # (Spearman's correlation coefficient)
-    sim_rank = np.argsort(np.argsort(simulations, axis=0), axis=0)
-    obs_rank = np.argsort(np.argsort(evaluation, axis=0), axis=0)
+    sim_rank = rankdata(simulations, method=ties_rank_method)
+    obs_rank = rankdata(evaluation, method=ties_rank_method)
 
-    r_num = np.sum((obs_rank - np.mean(obs_rank, axis=0, dtype=np.float64))
-                   * (sim_rank - np.mean(sim_rank, axis=0, dtype=np.float64)),
-                   axis=0)
+    r_num = np.sum(
+        (obs_rank - np.mean(obs_rank, axis=0, dtype=np.float64))
+        * (sim_rank - np.mean(sim_rank, axis=0, dtype=np.float64)),
+        axis=0
+    )
     r_den = np.sqrt(
-        np.sum((obs_rank - np.mean(obs_rank, axis=0, dtype=np.float64)) ** 2,
-               axis=0)
-        * np.sum((sim_rank - np.mean(sim_rank, axis=0, dtype=np.float64)) ** 2,
-                 axis=0)
+        np.sum(
+            (obs_rank - np.mean(obs_rank, axis=0, dtype=np.float64)) ** 2,
+            axis=0
+        )
+        * np.sum(
+            (sim_rank - np.mean(sim_rank, axis=0, dtype=np.float64)) ** 2,
+            axis=0
+        )
     )
     r = r_num / r_den
 
     # calculate error in timing and dynamics alpha (flow duration curve)
     sim_fdc = np.sort(
-        simulations / (simulations.shape[0] * np.mean(simulations, axis=0,
-                                                      dtype=np.float64)),
+        simulations / (
+            simulations.shape[0]
+            * np.mean(simulations, axis=0, dtype=np.float64)
+        ),
         axis=0
     )
     obs_fdc = np.sort(
-        evaluation / (evaluation.shape[0] * np.mean(evaluation, axis=0,
-                                                    dtype=np.float64)),
+        evaluation / (
+            evaluation.shape[0]
+            * np.mean(evaluation, axis=0, dtype=np.float64)
+        ),
         axis=0
     )
     alpha = 1 - 0.5 * np.sum(np.abs(sim_fdc - obs_fdc), axis=0)
 
     # calculate error in volume beta (bias of mean discharge)
-    beta = (np.mean(simulations, axis=0)
-            / np.mean(evaluation, axis=0, dtype=np.float64))
+    beta = (
+        np.mean(simulations, axis=0)
+        / np.mean(evaluation, axis=0, dtype=np.float64)
+    )
 
     # calculate the non-parametric Kling-Gupta Efficiency KGEnp
     kgenp_ = 1 - np.sqrt((r - 1) ** 2 + (alpha - 1) ** 2 + (beta - 1) ** 2)
@@ -211,7 +238,7 @@ def kgenp(simulations, evaluation):
     return np.vstack((kgenp_, r, alpha, beta))
 
 
-def rmse(simulations, evaluation):
+def rmse(simulations, evaluation, **kwargs):
     """Root Mean Square Error (RMSE).
 
     :Calculation Details:
@@ -223,13 +250,16 @@ def rmse(simulations, evaluation):
         *simulations* series.
 
     """
-    rmse_ = np.sqrt(np.mean((evaluation - simulations) ** 2,
-                            axis=0, dtype=np.float64))
+    rmse_ = np.sqrt(
+        np.mean(
+            (evaluation - simulations) ** 2, axis=0, dtype=np.float64
+        )
+    )
 
     return rmse_
 
 
-def mare(simulations, evaluation):
+def mare(simulations, evaluation, **kwargs):
     """Mean Absolute Relative Error (MARE).
 
     :Calculation Details:
@@ -242,13 +272,15 @@ def mare(simulations, evaluation):
         *simulations* series.
 
     """
-    mare_ = (np.sum(np.abs(evaluation - simulations), axis=0, dtype=np.float64)
-             / np.sum(evaluation))
+    mare_ = (
+        np.sum(np.abs(evaluation - simulations), axis=0, dtype=np.float64)
+        / np.sum(evaluation)
+    )
 
     return mare_
 
 
-def pbias(simulations, evaluation):
+def pbias(simulations, evaluation, **kwargs):
     """Percent Bias (PBias).
 
     :Calculation Details:
@@ -260,8 +292,10 @@ def pbias(simulations, evaluation):
         the *simulations* series.
 
     """
-    pbias_ = (100 * np.sum(evaluation - simulations, axis=0, dtype=np.float64)
-              / np.sum(evaluation))
+    pbias_ = (
+        100 * np.sum(evaluation - simulations, axis=0, dtype=np.float64)
+        / np.sum(evaluation)
+    )
 
     return pbias_
 
@@ -270,7 +304,7 @@ def pbias(simulations, evaluation):
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
-def nse_c2m(simulations, evaluation):
+def nse_c2m(simulations, evaluation, **kwargs):
     """Nash-Sutcliffe Efficiency (NSE) in a bounded version as per
     `Mathevet et al., 2006
     <https://iahs.info/uploads/dms/13614.21--211-219-41-MATHEVET.pdf>`_.
@@ -283,13 +317,13 @@ def nse_c2m(simulations, evaluation):
            {2 - E_{\\text{NSE}}}
 
     """
-    nse_ = nse(simulations, evaluation)
+    nse_ = nse(simulations, evaluation, **kwargs)
     nse_c2m_ = nse_ / (2 - nse_)
 
     return nse_c2m_
 
 
-def kge_c2m(simulations, evaluation):
+def kge_c2m(simulations, evaluation, **kwargs):
     """Original Kling-Gupta Efficiency (KGE) in a bounded version as per
     `Mathevet et al., 2006
     <https://iahs.info/uploads/dms/13614.21--211-219-41-MATHEVET.pdf>`_.
@@ -311,7 +345,7 @@ def kge_c2m(simulations, evaluation):
     return kge_c2m_
 
 
-def kgeprime_c2m(simulations, evaluation):
+def kgeprime_c2m(simulations, evaluation, **kwargs):
     """Modified Kling-Gupta Efficiency (KGE') in a bounded version as
     per `Mathevet et al., 2006
     <https://iahs.info/uploads/dms/13614.21--211-219-41-MATHEVET.pdf>`_.
@@ -333,7 +367,7 @@ def kgeprime_c2m(simulations, evaluation):
     return kgeprime_c2m_
 
 
-def kgenp_c2m(simulations, evaluation):
+def kgenp_c2m(simulations, evaluation, ties_rank_method='ordinal', **kwargs):
     """Non-Parametric Kling-Gupta Efficiency (KGE\\ :sub:`NP`\\) in a bounded
     version as per `Mathevet et al., 2006
     <https://iahs.info/uploads/dms/13614.21--211-219-41-MATHEVET.pdf>`_.
@@ -349,7 +383,7 @@ def kgenp_c2m(simulations, evaluation):
            {2 - E_{\\text{KGE}_\\text{NP}}}
 
     """
-    kgenp_ = kgenp(simulations, evaluation)[0, :]
+    kgenp_ = kgenp(simulations, evaluation, ties_rank_method)[0, :]
     kgenp_c2m_ = kgenp_ / (2 - kgenp_)
 
     return kgenp_c2m_
