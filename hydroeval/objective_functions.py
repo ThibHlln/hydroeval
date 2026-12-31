@@ -292,6 +292,10 @@ def pbias(simulations, evaluation, **kwargs):
         the *simulations* series.
 
     """
+    # Avoid unsigned wraparound before the sum when simulations exceed observations.
+    if np.issubdtype(np.result_type(evaluation, simulations), np.unsignedinteger):
+        evaluation = evaluation.astype(np.float64)
+
     pbias_ = (
         100 * np.sum(evaluation - simulations, axis=0, dtype=np.float64)
         / np.sum(evaluation)
