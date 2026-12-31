@@ -7,6 +7,12 @@ import hydroeval
 
 
 class TestEvaluator(unittest.TestCase):
+    def test_pbias_unsigned_flows(self):
+        obs = np.array([1, 2, 3], dtype=np.uint8)
+        sim = np.array([[2, 0], [3, 1], [4, 2]], dtype=np.uint8)
+        result = hydroeval.evaluator(hydroeval.pbias, sim, obs)
+        np.testing.assert_allclose(result, [-50., 50.])
+
     def test_zero_epsilon(self):
         sim = np.array([1., 2., 3.])
         obs = sim + 1
